@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知心陪聊机器人 · 情绪支持智能体</title>
+  <meta name="description" content="基于阿里云通义千问 qwen-plus 的情绪支持陪聊智能体，支持人格设定与本地隐私保护。" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 侧边栏 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">心</div>
+        <div>
+          <h1>知心陪聊</h1>
+          <p>情绪支持智能体</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <h2>① 大模型连接</h2>
+        <label class="field">
+          <span>阿里云 DashScope API Key</span>
+          <input type="password" id="apiKey" placeholder="sk-..." autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>模型</span>
+          <select id="model">
+            <option value="qwen-plus">qwen-plus（推荐）</option>
+            <option value="qwen-turbo">qwen-turbo（更快）</option>
+            <option value="qwen-max">qwen-max（更强）</option>
+            <option value="qwen-vl-plus">qwen-vl-plus（可看图）</option>
+          </select>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="saveKey" />
+          <span>在本机记住 Key（仅存于浏览器 localStorage）</span>
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>② 人格设定</h2>
+        <label class="field">
+          <span>选择人格预设</span>
+          <select id="persona"></select>
+        </label>
+
+        <div class="persona-grid">
+          <label class="field">
+            <span>昵称</span>
+            <input type="text" id="pName" placeholder="小暖" />
+          </label>
+          <label class="field">
+            <span>称呼你为</span>
+            <input type="text" id="userNick" placeholder="朋友" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>性格特质（逗号分隔）</span>
+          <input type="text" id="pTraits" placeholder="温柔, 耐心, 幽默" />
+        </label>
+
+        <label class="field">
+          <span>说话风格</span>
+          <input type="text" id="pStyle" placeholder="口语化、简短、多用共情" />
+        </label>
+
+        <label class="field">
+          <span>共情强度：<b id="empVal">7</b>/10</span>
+          <input type="range" id="empathy" min="1" max="10" value="7" />
+        </label>
+
+        <label class="field">
+          <span>自定义人设补充（可选）</span>
+          <textarea id="pExtra" rows="2" placeholder="例如：你是一个懂心理学的倾听者，从不评判。"></textarea>
+        </label>
+      </section>
+
+      <section class="panel privacy">
+        <h2>③ 隐私数据处理</h2>
+        <label class="check">
+          <input type="checkbox" id="saveHistory" checked />
+          <span>本地保存聊天记录</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="maskPII" checked />
+          <span>发送前自动脱敏（手机号/身份证/邮箱/银行卡）</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="incognito" />
+          <span>无痕模式（不落盘，关闭即清空）</span>
+        </label>
+        <div class="privacy-actions">
+          <button class="btn ghost" id="exportBtn">导出记录</button>
+          <button class="btn danger" id="wipeBtn">清除全部数据</button>
+        </div>
+        <p class="privacy-note">
+          所有数据仅存储在你本人的浏览器中，本页面无自有服务器；对话内容仅在你点击发送时直接传输至阿里云大模型接口用于生成回复。
+          <a href="PRIVACY.md" target="_blank">隐私政策</a>
+        </p>
+      </section>
+
+      <footer class="side-foot">期末大作业 · 陪聊机器人 · 通义千问</footer>
+    </aside>
+
+    <!-- 主聊天区 -->
+    <main class="chat">
+      <header class="chat-head">
+        <button class="icon-btn" id="menuBtn" aria-label="菜单">☰</button>
+        <div class="head-title">
+          <span class="dot" id="statusDot"></span>
+          <b id="botTitle">小暖</b>
+          <small id="botSub">正在等待连接…</small>
+        </div>
+        <button class="icon-btn" id="clearChat" aria-label="清空对话" title="清空当前对话">🗑</button>
+      </header>
+
+      <div class="messages" id="messages"></div>
+
+      <div class="crisis-bar" id="crisisBar" hidden>
+        如果你正处于危机或有伤害自己的念头，请立即联系专业帮助：<b>心理援助热线 12356</b> 或 <b>110</b>。你并不孤单。
+      </div>
+
+      <form class="composer" id="composer">
+        <textarea id="input" rows="1" placeholder="把心里话说给我听…（Enter 发送，Shift+Enter 换行）"></textarea>
+        <button type="submit" class="btn send" id="sendBtn">发送</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
